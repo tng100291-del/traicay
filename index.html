@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tra Cứu Dinh Dưỡng Tươi</title>
+    <style>
+        /* 1. CÀI ĐẶT CHUNG & FONT CHỮ */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f2f5; /* Màu nền dự phòng */
+            overflow-x: hidden; /* Tránh thanh cuộn ngang */
+            color: #1d1d1f;
+        }
+
+        /* 2. HIỆU ỨNG NỀN LỎNG (LIQUID BACKGROUND) */
+        .liquid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; /* Nằm dưới cùng */
+            background: #f4f6f8;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px); /* Làm mờ để tạo cảm giác lỏng */
+            opacity: 0.8;
+            animation: float 10s infinite alternate;
+        }
+
+        .blob-1 {
+            width: 400px; height: 400px;
+            background: #27ae60; /* Xanh lá */
+            top: -50px; left: -100px;
+        }
+
+        .blob-2 {
+            width: 300px; height: 300px;
+            background: #3498db; /* Xanh dương */
+            bottom: 50px; right: -50px;
+            animation-delay: -2s;
+        }
+
+        .blob-3 {
+            width: 250px; height: 250px;
+            background: #f1c40f; /* Vàng */
+            bottom: 10%; left: 30%;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* 3. HIỆU ỨNG KÍNH (GLASSMORPHISM) CHO CÁC HỘP */
+        .container {
+            display: flex;
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 10; /* Nổi lên trên nền */
+        }
+
+        .box {
+            flex: 1;
+            min-width: 320px;
+            padding: 30px;
+            border-radius: 20px;
+            
+            /* CÔNG THỨC TẠO KÍNH: */
+            background: rgba(255, 255, 255, 0.65); /* Trắng trong suốt 65% */
+            backdrop-filter: blur(16px); /* Làm mờ hậu cảnh */
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4); /* Viền sáng */
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1); /* Đổ bóng nhẹ */
+            
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        h2 {
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+            position: relative; 
+            z-index: 10;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            padding-bottom: 10px;
+        }
+
+        /* 4. WEBCAM & NÚT BẤM STYLE MỚI */
+        #webcam-container {
+            width: 100%;
+            background: rgba(0,0,0,0.8);
+            min-height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            margin: 15px 0;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        canvas { width: 100%; height: auto; display: block; }
+
+        button {
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            
+            /* Hiệu ứng nút bóng bẩy */
+            background-image: linear-gradient(to right, #27ae60 0%, #2ecc71 100%);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        #btn-pause {
+            background-image: linear-gradient(to right, #f39c12 0%, #f1c40f 100%);
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.3);
+        }
+
+        /* 5. INPUT & BẢNG */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 5px 0 15px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            background: white;
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.3);
+        }
+
+        .scroll-div {
+            max-height: 350px;
+            overflow-y: auto;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.4); /* Nền bảng mờ */
+            padding: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: rgba(39, 174, 96, 0.8);
+            color: white;
+            padding: 10px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(5px);
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(255,255,255,0.5); }
+
+        /* Footer kính */
+        footer {
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 14px;
+            color: #444;
+            text-align: center;
+            background: rgba(255,255,255,0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid rgba(255,255,255,0.3);
+            margin-bottom: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    <h2>Tra cứu rau củ quả</h2>
+
+    <div class="container">
+        <div class="box">
+            <h3>📸  Nhận diện</h3>
+            <button id="btn-start" onclick="initCamera()">Bắt đầu Camera</button>
+            <button id="btn-pause" onclick="toggleCamera()">Tạm dừng</button>
+            <div id="status-msg" style="text-align:center; color:red; margin-top:5px;"></div>
+            
+            <div id="webcam-container">Camera Tắt</div>
+            
+            <div id="ai-result" style="text-align:center; font-size:18px; font-weight:bold; margin-top:10px;"></div>
+            <div id="ai-nutrition" style="text-align:center; color:#555;"></div>
+        </div>
+
+        <div class="box">
+            <h3>🔍 Tra Cứu & Xếp Hạng</h3>
+            <label>Tìm kiếm:</label>
+            <input type="text" id="searchIn" placeholder="Ví dụ: Ổi, Cải Kale..." list="dbList" onchange="doSearch()">
+            <datalist id="dbList"></datalist>
+
+            <label>Khối lượng: <span id="wVal" style="color:red">100</span>g</label>
+            <input type="range" id="wRange" min="10" max="500" value="100" step="10" oninput="updateWeight()">
+
+            <div id="resPanel" style="display:none; margin-top:10px;">
+                <h4 id="resName" style="text-align:center;"></h4>
+                <div class="scroll-div">
+                    <table id="nutriTable"></table>
+                </div>
+            </div>
+
+            <hr>
+            <label>🏆 Xem Top dinh dưỡng:</label>
+            <select id="sortSelect" onchange="updateRanking()"></select>
+            <div id="rankPanel" class="scroll-div" style="margin-top:5px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+    
+    <script src="nutritionDB.js"></script>
+    <script src="data.js"></script> 
+    <script src="script.js"></script> 
+    
+    <footer>
+        © Bài dự thi khoa học kĩ thuật của **Trần Đình Trí Nguyên 12c8**
+    </footer>
+</body>
+</html>
